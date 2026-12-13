@@ -392,7 +392,7 @@
           "category": "Classic ML",
           "description": "TF-IDF genres + release decade + overview keywords with per-user Ridge Regression.",
           "checkpoint": "content_based.npz",
-          "train_seconds": 4.9,
+          "train_seconds": 3.1,
           "metrics": {
             "NDCG@10": 0.0033,
             "RECALL@10": 0.0073,
@@ -411,7 +411,7 @@
           "category": "Classic ML",
           "description": "Item-Item adjusted cosine similarity with co-rating shrinkage and top-30 neighbor scoring.",
           "checkpoint": "memory_cf.npz",
-          "train_seconds": 50.9,
+          "train_seconds": 50.0,
           "metrics": {
             "NDCG@10": 0.0252,
             "RECALL@10": 0.0531,
@@ -430,7 +430,7 @@
           "category": "Latent Factor",
           "description": "Low-rank Matrix Factorization optimized with Bayesian Personalized Ranking (BPR) loss instead of SGD MSE.",
           "checkpoint": "bpr_mf.pt",
-          "train_seconds": 40.5,
+          "train_seconds": 38.8,
           "metrics": {
             "NDCG@10": 0.0417,
             "RECALL@10": 0.0808,
@@ -449,7 +449,7 @@
           "category": "Graph Neural Net",
           "description": "3-layer Light Graph Convolutional Network over the user-item bipartite graph trained with BPR loss.",
           "checkpoint": "lightgcn.pt",
-          "train_seconds": 292.8,
+          "train_seconds": 277.4,
           "metrics": {
             "NDCG@10": 0.0409,
             "RECALL@10": 0.0818,
@@ -468,7 +468,7 @@
           "category": "Deep Learning",
           "description": "Neural Matrix Factorization fusing pretrained GMF (linear) and deep MLP (non-linear) branches.",
           "checkpoint": "ncf_neumf.pt",
-          "train_seconds": 65.3,
+          "train_seconds": 61.1,
           "metrics": {
             "NDCG@10": 0.0351,
             "RECALL@10": 0.0707,
@@ -487,7 +487,7 @@
           "category": "Sequential Transformer",
           "description": "Self-Attentive Sequential Recommendation with causal multi-head attention & genre embeddings.",
           "checkpoint": "sasrec.pt",
-          "train_seconds": 108.4,
+          "train_seconds": 103.1,
           "metrics": {
             "NDCG@10": 0.198,
             "RECALL@10": 0.3353,
@@ -506,5 +506,6 @@
         }
       }
     }
-  }
+  },
+  "production_checkpoint_split": "loo"
 }

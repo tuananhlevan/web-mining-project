@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award,
+  BarChart3,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -21,6 +22,7 @@ import {
   Star,
 } from 'lucide-react'
 import { api, IS_STATIC_MODE } from './api'
+import BenchmarkModal from './components/BenchmarkModal'
 import CompareView from './components/CompareView'
 import MovieCard from './components/MovieCard'
 import MovieModal from './components/MovieModal'
@@ -55,6 +57,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('suggestions') // suggestions | history | all
   const [viewMode, setViewMode] = useState('single') // single | compare
   const [selectedModel, setSelectedModel] = useState('sasrec')
+  const [benchmarkSplit, setBenchmarkSplit] = useState('random') // random | loo | temporal
+  const [showBenchmarks, setShowBenchmarks] = useState(false)
   const [coldStrategy, setColdStrategy] = useState('popular')
   const [selectedMovie, setSelectedMovie] = useState(null)
 
@@ -422,7 +426,11 @@ export default function App() {
   }
 
   const modelsMeta = meta?.models || []
+  const benchmarkSplits = meta?.benchmark_splits || {}
+  const activeBenchSplitObj = benchmarkSplits[benchmarkSplit] || benchmarkSplits.random || benchmarkSplits.temporal || null
   const activeModelMeta = modelsMeta.find((m) => m.id === (recsData?.active_model || selectedModel))
+  const activeModelBenchMetrics =
+    activeBenchSplitObj?.models?.[activeModelMeta?.id]?.metrics || activeModelMeta?.metrics || {}
   const isColdMode = (!isExistingUser && extraRatings.length === 0) || selectedModel === 'cold_start'
   const onboardingMovies = meta?.onboarding_movies || []
 
@@ -465,6 +473,14 @@ export default function App() {
           </nav>
 
           <div className="user-pill-area">
+            <button
+              className="btn btn-sm"
+              onClick={() => setShowBenchmarks(true)}
+              title="View full 3-split benchmark tables (Random 80/20, Leave-One-Out, Temporal 80/20)"
+            >
+              <BarChart3 size={14} color="#f59e0b" /> Benchmarks
+            </button>
+
             <button
               className="btn btn-sm"
               onClick={handleRandomUser}
@@ -579,19 +595,23 @@ export default function App() {
               {viewMode === 'single' && !isColdMode && (
                 <>
                   <div className="model-grid">
-                    {modelsMeta.map((m) => (
-                      <button
-                        key={m.id}
-                        className={`model-btn ${selectedModel === m.id ? 'active' : ''}`}
-                        onClick={() => setSelectedModel(m.id)}
-                      >
-                        <span className="model-btn-cat">{m.category}</span>
-                        <span className="model-btn-name">{m.name}</span>
-                        <span className="model-btn-metric">
-                          NDCG@20: {m.metrics?.['NDCG@20']?.toFixed(4) ?? '—'}
-                        </span>
-                      </button>
-                    ))}
+                    {modelsMeta.map((m) => {
+                      const mMetrics = activeBenchSplitObj?.models?.[m.id]?.metrics || m.metrics || {}
+                      const badgeKey = benchmarkSplit === 'loo' ? 'NDCG@10' : 'NDCG@20'
+                      return (
+                        <button
+                          key={m.id}
+                          className={`model-btn ${selectedModel === m.id ? 'active' : ''}`}
+                          onClick={() => setSelectedModel(m.id)}
+                        >
+                          <span className="model-btn-cat">{m.category}</span>
+                          <span className="model-btn-name">{m.name}</span>
+                          <span className="model-btn-metric">
+                            {badgeKey}: {mMetrics[badgeKey]?.toFixed(4) ?? '—'}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
 
                   {activeModelMeta && (
@@ -599,24 +619,66 @@ export default function App() {
                       <div className="benchmark-desc">
                         <strong style={{ color: '#f4f6fb' }}>{activeModelMeta.name}:</strong>{' '}
                         {activeModelMeta.description}
+                        <div className="split-tabs-inline">
+                          {['random', 'loo', 'temporal']
+                            .filter((k) => benchmarkSplits[k])
+                            .map((k) => (
+                              <button
+                                key={k}
+                                className={`split-chip ${benchmarkSplit === k ? 'active' : ''}`}
+                                onClick={() => setBenchmarkSplit(k)}
+                              >
+                                {benchmarkSplits[k].label}
+                              </button>
+                            ))}
+                          <button
+                            className="split-chip link"
+                            onClick={() => setShowBenchmarks(true)}
+                          >
+                            Full Table →
+                          </button>
+                        </div>
                       </div>
                       <div className="metric-pills">
-                        <div className="metric-pill">
-                          <span>NDCG@10</span>
-                          <strong>{activeModelMeta.metrics?.['NDCG@10']?.toFixed(4) ?? '—'}</strong>
-                        </div>
-                        <div className="metric-pill">
-                          <span>NDCG@20</span>
-                          <strong>{activeModelMeta.metrics?.['NDCG@20']?.toFixed(4) ?? '—'}</strong>
-                        </div>
-                        <div className="metric-pill">
-                          <span>RECALL@20</span>
-                          <strong>{activeModelMeta.metrics?.['RECALL@20']?.toFixed(4) ?? '—'}</strong>
-                        </div>
-                        <div className="metric-pill">
-                          <span>MRR@20</span>
-                          <strong>{activeModelMeta.metrics?.['MRR@20']?.toFixed(4) ?? '—'}</strong>
-                        </div>
+                        {benchmarkSplit === 'loo' ? (
+                          <>
+                            <div className="metric-pill">
+                              <span>NDCG@10</span>
+                              <strong>{activeModelBenchMetrics['NDCG@10']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>HITRATE@10</span>
+                              <strong>{activeModelBenchMetrics['HR@10']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>MRR@10</span>
+                              <strong>{activeModelBenchMetrics['MRR@10']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>HITRATE@20</span>
+                              <strong>{activeModelBenchMetrics['HR@20']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="metric-pill">
+                              <span>NDCG@20</span>
+                              <strong>{activeModelBenchMetrics['NDCG@20']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>RECALL@20</span>
+                              <strong>{activeModelBenchMetrics['RECALL@20']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>MRR@20</span>
+                              <strong>{activeModelBenchMetrics['MRR@20']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                            <div className="metric-pill">
+                              <span>PREC@20</span>
+                              <strong>{activeModelBenchMetrics['PRECISION@20']?.toFixed(4) ?? '—'}</strong>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
                   )}
@@ -698,9 +760,24 @@ export default function App() {
               )}
 
               {viewMode === 'compare' && (
-                <div style={{ fontSize: '0.86rem', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Columns3 size={16} color="#f59e0b" />
-                  Comparing Top-6 recommendations across all 6 trained models simultaneously for the same user history.
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: '0.86rem', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Columns3 size={16} color="#f59e0b" />
+                    Comparing Top-6 recommendations across all 6 trained models simultaneously.
+                  </div>
+                  <div className="split-tabs-inline" style={{ marginTop: 0 }}>
+                    {['random', 'loo', 'temporal']
+                      .filter((k) => benchmarkSplits[k])
+                      .map((k) => (
+                        <button
+                          key={k}
+                          className={`split-chip ${benchmarkSplit === k ? 'active' : ''}`}
+                          onClick={() => setBenchmarkSplit(k)}
+                        >
+                          {benchmarkSplits[k].label}
+                        </button>
+                      ))}
+                  </div>
                 </div>
               )}
             </section>
@@ -710,6 +787,8 @@ export default function App() {
               <CompareView
                 compareData={compareData}
                 modelsMeta={modelsMeta}
+                benchmarkSplitObj={activeBenchSplitObj}
+                activeBenchmarkSplit={benchmarkSplit}
                 loading={compareLoading}
                 onSelectMovie={setSelectedMovie}
                 onChooseModel={(mId) => {
@@ -946,6 +1025,15 @@ export default function App() {
           onRemoveRating={handleRemoveRating}
           onClose={() => setSelectedMovie(null)}
           onSelectMovie={(m) => setSelectedMovie(m)}
+        />
+      )}
+
+      {showBenchmarks && (
+        <BenchmarkModal
+          meta={meta}
+          activeSplit={benchmarkSplit}
+          onChangeSplit={setBenchmarkSplit}
+          onClose={() => setShowBenchmarks(false)}
         />
       )}
 

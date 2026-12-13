@@ -52,6 +52,7 @@ def run_split(
     seed: int,
     device: torch.device,
     keep_checkpoints: bool = True,
+    promote_to_root: bool = False,
 ) -> dict:
     set_seed(seed)
     print("\n" + "=" * 76)
@@ -62,7 +63,7 @@ def run_split(
 
     t_data = time.time()
     ds = load_ml1m_dataset(data_root, test_ratio=0.2, split_type=split_type, seed=seed)
-    if keep_checkpoints and split_type == "temporal":
+    if keep_checkpoints and (split_type == "temporal" or promote_to_root):
         save_canonical_metadata(ds, save_dir)
     movies_ordered = [ds.movies[mid] for mid in ds.idx2movie]
     print(
@@ -72,7 +73,7 @@ def run_split(
 
     tmp_ctx = None
     if keep_checkpoints:
-        ckpt_dir = save_dir if split_type == "temporal" else os.path.join(save_dir, f"split_{split_type}")
+        ckpt_dir = save_dir if (split_type == "temporal" or promote_to_root) else os.path.join(save_dir, f"split_{split_type}")
         os.makedirs(ckpt_dir, exist_ok=True)
     else:
         tmp_ctx = tempfile.TemporaryDirectory(prefix=f"ml1m_{split_type}_")
@@ -296,6 +297,11 @@ def main() -> None:
         action="store_true",
         help="Evaluate splits and record metrics in benchmark_results.json without saving duplicate non-temporal checkpoints.",
     )
+    parser.add_argument(
+        "--promote_to_root",
+        action="store_true",
+        help="Save the trained checkpoints directly into save_dir root as the active production web-demo models.",
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -323,7 +329,7 @@ def main() -> None:
         }
 
     for sp in args.splits:
-        keep_ckpt = (sp == "temporal") or (not args.benchmark_only)
+        keep_ckpt = (sp == "temporal") or args.promote_to_root or (not args.benchmark_only)
         report = run_split(
             split_type=sp,
             data_root=args.data_root,
@@ -332,6 +338,7 @@ def main() -> None:
             seed=args.seed,
             device=device,
             keep_checkpoints=keep_ckpt,
+            promote_to_root=args.promote_to_root,
         )
         # Merge per-model entries so partial runs preserve prior models
         existing_models = benchmark["splits"].get(sp, {}).get("models", {})
@@ -339,7 +346,7 @@ def main() -> None:
         report["models"] = existing_models
         benchmark["splits"][sp] = report
 
-        # Keep top-level keys pointing to canonical temporal split for web demo compatibility
+        # Keep top-level keys pointing to canonical temporal split (and track active checkpoint split)
         if sp == "temporal":
             benchmark["split"] = report["split"]
             benchmark["num_users"] = report["num_users"]
@@ -347,6 +354,8 @@ def main() -> None:
             benchmark["num_train"] = report["num_train"]
             benchmark["num_test"] = report["num_test"]
             benchmark["models"] = report["models"]
+        if args.promote_to_root:
+            benchmark["production_checkpoint_split"] = sp
 
         with open(benchmark_path, "w", encoding="utf-8") as f:
             json.dump(benchmark, f, indent=2)

@@ -29,8 +29,8 @@ All 6 models are trained and evaluated under **three standard evaluation protoco
 | **SASRec** *(sequential model evaluated on random split)* | 0.1045 | 0.0864 | 0.2377 | 0.0769 | 0.0987 | 93.5s |
 | **Content-Based Filtering** | 0.0183 | 0.0119 | 0.0535 | 0.0148 | 0.0180 | 3.5s |
 
-### 2. Leave-One-Out (Temporal Next-Item) Split
-*(Latest item per user held out for test: 994,169 train / 6,040 test)*
+### 2. Leave-One-Out (Temporal Next-Item) Split *(Web Demo Production Checkpoints — 99.4% Data)*
+*(Latest item per user held out for test: 994,169 train / 6,040 test — used as active checkpoints in `saved_models/`)*
 
 | Model | NDCG@10 | HitRate@10 | MRR@10 | NDCG@20 | HitRate@20 | Train Time (RTX 5060 Ti) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ All 6 models are trained and evaluated under **three standard evaluation protoco
 | **Memory-Based CF** | 0.0252 | 0.0531 | 0.0168 | 0.0346 | 0.0909 | 50.9s |
 | **Content-Based Filtering** | 0.0033 | 0.0073 | 0.0021 | 0.0047 | 0.0129 | 4.9s |
 
-### 3. Temporal Per-User 80/20 Split *(Web Demo Production Checkpoints)*
+### 3. Temporal Per-User 80/20 Split
 *(Chronological earliest 80% train / latest 20% test — zero future leakage for all 6 models)*
 
 | Model | NDCG@10 | NDCG@20 | Recall@20 | MRR@20 | Train Time (RTX 5060 Ti) |
@@ -107,4 +107,5 @@ python src/train_all.py --splits random --models bpr_mf lightgcn sasrec
 - **Sign In as New User (Cold-Start → Warm-Start)**: Explore Bayesian Popularity, Critically Acclaimed, Hidden Gems, favorite-genre boosts, and 1-click classic movie onboarding. Rate any movie to immediately unlock live Warm-Start personalization across all 6 models!
 - **Dynamic History & Online Optimization**: Quick-rate on hover or inside movie modals (persisted in SQLite with Undo & Reset support). Updates SASRec, Memory-CF, and Content-Based live, plus runs **25-step Online BPR/BCE Optimization** on detached user vectors for LightGCN, BPR-MF, and NCF (NeuMF).
 - **Three Views**: **Suggestions** (Single Model + Compare All 6 + Surprise Me), **History** (genre stats, chronological ratings, Undo/Reset), and **All Movies** (searchable, filterable catalog of all 3,883 MovieLens 1M titles).
+- **Interactive 3-Protocol Benchmark Explorer**: Switch between **Random 80/20**, **Leave-One-Out**, and **Temporal 80/20** metrics live on the model cards, Compare All 6 view, or open the full **Benchmarks** comparison modal from the navbar.
 - **Real Movie Posters & External Redirects**: Real IMDb/Amazon CDN movie posters with automatic MM-ML-1M fallback, plus direct links on every movie to **IMDb**, **JustWatch (Where to Watch)**, **TMDb**, and **YouTube Trailers**.

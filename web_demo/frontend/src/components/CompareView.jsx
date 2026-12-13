@@ -2,7 +2,15 @@ import React from 'react'
 import { ExternalLink, Star } from 'lucide-react'
 import MoviePoster from './MoviePoster'
 
-export default function CompareView({ compareData, modelsMeta, loading, onSelectMovie, onChooseModel }) {
+export default function CompareView({
+  compareData,
+  modelsMeta,
+  benchmarkSplitObj = null,
+  activeBenchmarkSplit = 'random',
+  loading,
+  onSelectMovie,
+  onChooseModel,
+}) {
   if (loading) {
     return (
       <div className="compare-stack">
@@ -31,6 +39,11 @@ export default function CompareView({ compareData, modelsMeta, loading, onSelect
         const res = compareData.results[mId]
         const info = metaById[mId] || { name: mId.toUpperCase(), category: 'Model', metrics: {} }
         if (!res) return null
+        const metrics = benchmarkSplitObj?.models?.[mId]?.metrics || info.metrics || {}
+        const isLoo = activeBenchmarkSplit === 'loo'
+        const p1Key = isLoo ? 'NDCG@10' : 'NDCG@20'
+        const p2Key = isLoo ? 'HR@10' : 'RECALL@20'
+        const p2Label = isLoo ? 'HR@10' : 'Recall@20'
 
         return (
           <div className="compare-row" key={mId}>
@@ -39,14 +52,14 @@ export default function CompareView({ compareData, modelsMeta, loading, onSelect
                 <div className="compare-row-title">
                   <span>{info.name}</span>
                   <span className="compare-cat-badge">{info.category}</span>
-                  {info.metrics?.['NDCG@20'] !== undefined && (
+                  {metrics[p1Key] !== undefined && (
                     <span className="compare-metric-badge">
-                      NDCG@20: {info.metrics['NDCG@20'].toFixed(4)}
+                      {p1Key}: {metrics[p1Key].toFixed(4)}
                     </span>
                   )}
-                  {info.metrics?.['RECALL@20'] !== undefined && (
+                  {metrics[p2Key] !== undefined && (
                     <span className="compare-metric-badge dim">
-                      Recall@20: {info.metrics['RECALL@20'].toFixed(4)}
+                      {p2Label}: {metrics[p2Key].toFixed(4)}
                     </span>
                   )}
                 </div>

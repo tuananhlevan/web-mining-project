@@ -122,10 +122,48 @@ def health():
 @app.get("/api/meta")
 def get_meta():
     eng = _get_engine()
-    models_info = []
+    splits_raw = eng.benchmark.get("splits", {})
+    prod_split = eng.benchmark.get("production_checkpoint_split", "temporal")
     bench_models = eng.benchmark.get("models", {})
+
+    # Build normalized per-split benchmark map for UI switcher & Benchmark Modal
+    benchmark_splits = {}
+    split_order = [
+        ("random", "Random 80/20", "Random Per-User 80/20 split (800k train / 200k test, full-catalog)"),
+        ("loo", "Leave-One-Out", "Temporal Next-Item Leave-One-Out (994k train / 6,040 test, full-catalog)"),
+        ("temporal", "Temporal 80/20", "Chronological Per-User 80/20 split (earliest 80% train / latest 20% test)"),
+    ]
+    for sp_key, short_label, sp_desc in split_order:
+        sp_obj = splits_raw.get(sp_key)
+        if not sp_obj and sp_key == "temporal" and bench_models:
+            sp_obj = {
+                "split": eng.benchmark.get("split", "Temporal Per-User 80/20"),
+                "num_train": eng.benchmark.get("num_train", 800193),
+                "num_test": eng.benchmark.get("num_test", 200016),
+                "models": bench_models,
+            }
+        if sp_obj:
+            sp_models = {}
+            for m_key in MODEL_ORDER:
+                m_info = sp_obj.get("models", {}).get(m_key, {})
+                if m_info:
+                    sp_models[m_key] = {
+                        "metrics": m_info.get("metrics", {}),
+                        "train_seconds": m_info.get("train_seconds"),
+                    }
+            benchmark_splits[sp_key] = {
+                "id": sp_key,
+                "label": short_label,
+                "full_label": sp_obj.get("split", short_label),
+                "description": sp_desc,
+                "num_train": sp_obj.get("num_train"),
+                "num_test": sp_obj.get("num_test"),
+                "models": sp_models,
+            }
+
+    models_info = []
     for key in MODEL_ORDER:
-        info = bench_models.get(key, {})
+        info = bench_models.get(key) or splits_raw.get(prod_split, {}).get("models", {}).get(key, {})
         models_info.append(
             {
                 "id": key,
@@ -143,12 +181,14 @@ def get_meta():
             "name": "MovieLens 1M",
             "num_users": eng.num_users,
             "num_movies": eng.num_items,
-            "num_train": eng.benchmark.get("num_train", 800193),
-            "num_test": eng.benchmark.get("num_test", 200016),
-            "split": eng.benchmark.get("split", "Temporal Per-User 80/20"),
+            "num_train": splits_raw.get(prod_split, {}).get("num_train", eng.benchmark.get("num_train", 800193)),
+            "num_test": splits_raw.get(prod_split, {}).get("num_test", eng.benchmark.get("num_test", 200016)),
+            "split": splits_raw.get(prod_split, {}).get("split", eng.benchmark.get("split", "Temporal Per-User 80/20")),
+            "production_checkpoint_split": prod_split,
         },
         "genres": eng.all_genres,
         "models": models_info,
+        "benchmark_splits": benchmark_splits,
         "featured_users": eng.get_featured_users(),
         "onboarding_movies": eng.get_onboarding_movies(),
     }
