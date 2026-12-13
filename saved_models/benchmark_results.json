@@ -123,5 +123,388 @@
         "LOO_MRR@10": 0.1715
       }
     }
+  },
+  "splits": {
+    "temporal": {
+      "split": "Temporal Per-User 80/20 (chronological)",
+      "split_type": "temporal",
+      "num_users": 6040,
+      "num_items": 3883,
+      "num_train": 800193,
+      "num_test": 200016,
+      "models": {
+        "content_based": {
+          "name": "Content-Based Filtering",
+          "category": "Classic ML",
+          "description": "TF-IDF genres + release decade + overview keywords with per-user Ridge Regression.",
+          "checkpoint": "content_based.npz",
+          "train_seconds": 2.8,
+          "metrics": {
+            "NDCG@10": 0.02,
+            "RECALL@10": 0.0083,
+            "PRECISION@10": 0.0187,
+            "MRR@10": 0.0486,
+            "HR@10": 0.1376,
+            "NDCG@20": 0.0206,
+            "RECALL@20": 0.0141,
+            "PRECISION@20": 0.0168,
+            "MRR@20": 0.0533,
+            "HR@20": 0.2078
+          }
+        },
+        "memory_cf": {
+          "name": "Memory-Based CF",
+          "category": "Classic ML",
+          "description": "Item-Item adjusted cosine similarity with co-rating shrinkage and top-30 neighbor scoring.",
+          "checkpoint": "memory_cf.npz",
+          "train_seconds": 41.3,
+          "metrics": {
+            "NDCG@10": 0.1303,
+            "RECALL@10": 0.0538,
+            "PRECISION@10": 0.1184,
+            "MRR@10": 0.2612,
+            "HR@10": 0.552,
+            "NDCG@20": 0.1337,
+            "RECALL@20": 0.0936,
+            "PRECISION@20": 0.1066,
+            "MRR@20": 0.2716,
+            "HR@20": 0.7002
+          }
+        },
+        "bpr_mf": {
+          "name": "Matrix Factorization (BPR)",
+          "category": "Latent Factor",
+          "description": "Low-rank Matrix Factorization optimized with Bayesian Personalized Ranking (BPR) loss instead of SGD MSE.",
+          "checkpoint": "bpr_mf.pt",
+          "train_seconds": 30.6,
+          "metrics": {
+            "NDCG@10": 0.139,
+            "RECALL@10": 0.0612,
+            "PRECISION@10": 0.1243,
+            "MRR@10": 0.2779,
+            "HR@10": 0.578,
+            "NDCG@20": 0.1443,
+            "RECALL@20": 0.1077,
+            "PRECISION@20": 0.1123,
+            "MRR@20": 0.2892,
+            "HR@20": 0.7402
+          }
+        },
+        "lightgcn": {
+          "name": "LightGCN",
+          "category": "Graph Neural Net",
+          "description": "3-layer Light Graph Convolutional Network over the user-item bipartite graph trained with BPR loss.",
+          "checkpoint": "lightgcn.pt",
+          "train_seconds": 323.7,
+          "metrics": {
+            "NDCG@10": 0.14,
+            "RECALL@10": 0.0676,
+            "PRECISION@10": 0.1255,
+            "MRR@10": 0.2742,
+            "HR@10": 0.5954,
+            "NDCG@20": 0.1486,
+            "RECALL@20": 0.1197,
+            "PRECISION@20": 0.1134,
+            "MRR@20": 0.2858,
+            "HR@20": 0.7623
+          }
+        },
+        "ncf": {
+          "name": "NCF (NeuMF)",
+          "category": "Deep Learning",
+          "description": "Neural Matrix Factorization fusing pretrained GMF (linear) and deep MLP (non-linear) branches.",
+          "checkpoint": "ncf_neumf.pt",
+          "train_seconds": 47.5,
+          "metrics": {
+            "NDCG@10": 0.1304,
+            "RECALL@10": 0.0574,
+            "PRECISION@10": 0.1189,
+            "MRR@10": 0.2597,
+            "HR@10": 0.5687,
+            "NDCG@20": 0.1373,
+            "RECALL@20": 0.1043,
+            "PRECISION@20": 0.109,
+            "MRR@20": 0.2717,
+            "HR@20": 0.7406
+          }
+        },
+        "sasrec": {
+          "name": "SASRec",
+          "category": "Sequential Transformer",
+          "description": "Self-Attentive Sequential Recommendation with causal multi-head attention & genre embeddings.",
+          "checkpoint": "sasrec.pt",
+          "train_seconds": 88.6,
+          "metrics": {
+            "NDCG@10": 0.2703,
+            "RECALL@10": 0.1402,
+            "PRECISION@10": 0.2331,
+            "MRR@10": 0.4792,
+            "HR@10": 0.8096,
+            "NDCG@20": 0.2751,
+            "RECALL@20": 0.2223,
+            "PRECISION@20": 0.1953,
+            "MRR@20": 0.485,
+            "HR@20": 0.8901,
+            "LOO_NDCG@10": 0.2221,
+            "LOO_HR@10": 0.3868,
+            "LOO_MRR@10": 0.1715
+          }
+        }
+      }
+    },
+    "random": {
+      "split": "Random Per-User 80/20",
+      "split_type": "random",
+      "num_users": 6040,
+      "num_items": 3883,
+      "num_train": 800193,
+      "num_test": 200016,
+      "models": {
+        "content_based": {
+          "name": "Content-Based Filtering",
+          "category": "Classic ML",
+          "description": "TF-IDF genres + release decade + overview keywords with per-user Ridge Regression.",
+          "checkpoint": "content_based.npz",
+          "train_seconds": 3.5,
+          "metrics": {
+            "NDCG@10": 0.018,
+            "RECALL@10": 0.0069,
+            "PRECISION@10": 0.0163,
+            "MRR@10": 0.0481,
+            "HR@10": 0.1323,
+            "NDCG@20": 0.0183,
+            "RECALL@20": 0.0119,
+            "PRECISION@20": 0.0148,
+            "MRR@20": 0.0535,
+            "HR@20": 0.2123
+          }
+        },
+        "memory_cf": {
+          "name": "Memory-Based CF",
+          "category": "Classic ML",
+          "description": "Item-Item adjusted cosine similarity with co-rating shrinkage and top-30 neighbor scoring.",
+          "checkpoint": "memory_cf.npz",
+          "train_seconds": 43.0,
+          "metrics": {
+            "NDCG@10": 0.2376,
+            "RECALL@10": 0.0878,
+            "PRECISION@10": 0.2119,
+            "MRR@10": 0.4457,
+            "HR@10": 0.7609,
+            "NDCG@20": 0.2262,
+            "RECALL@20": 0.1397,
+            "PRECISION@20": 0.1768,
+            "MRR@20": 0.4523,
+            "HR@20": 0.8535
+          }
+        },
+        "bpr_mf": {
+          "name": "Matrix Factorization (BPR)",
+          "category": "Latent Factor",
+          "description": "Low-rank Matrix Factorization optimized with Bayesian Personalized Ranking (BPR) loss instead of SGD MSE.",
+          "checkpoint": "bpr_mf.pt",
+          "train_seconds": 30.7,
+          "metrics": {
+            "NDCG@10": 0.3543,
+            "RECALL@10": 0.1343,
+            "PRECISION@10": 0.3168,
+            "MRR@10": 0.5827,
+            "HR@10": 0.8674,
+            "NDCG@20": 0.3389,
+            "RECALL@20": 0.2127,
+            "PRECISION@20": 0.2646,
+            "MRR@20": 0.5876,
+            "HR@20": 0.9359
+          }
+        },
+        "lightgcn": {
+          "name": "LightGCN",
+          "category": "Graph Neural Net",
+          "description": "3-layer Light Graph Convolutional Network over the user-item bipartite graph trained with BPR loss.",
+          "checkpoint": "lightgcn.pt",
+          "train_seconds": 182.7,
+          "metrics": {
+            "NDCG@10": 0.3899,
+            "RECALL@10": 0.1564,
+            "PRECISION@10": 0.347,
+            "MRR@10": 0.6262,
+            "HR@10": 0.9068,
+            "NDCG@20": 0.3752,
+            "RECALL@20": 0.2449,
+            "PRECISION@20": 0.2889,
+            "MRR@20": 0.6299,
+            "HR@20": 0.9581
+          }
+        },
+        "ncf": {
+          "name": "NCF (NeuMF)",
+          "category": "Deep Learning",
+          "description": "Neural Matrix Factorization fusing pretrained GMF (linear) and deep MLP (non-linear) branches.",
+          "checkpoint": "ncf_neumf.pt",
+          "train_seconds": 49.4,
+          "metrics": {
+            "NDCG@10": 0.3437,
+            "RECALL@10": 0.1302,
+            "PRECISION@10": 0.31,
+            "MRR@10": 0.5656,
+            "HR@10": 0.8632,
+            "NDCG@20": 0.3306,
+            "RECALL@20": 0.2093,
+            "PRECISION@20": 0.261,
+            "MRR@20": 0.5703,
+            "HR@20": 0.9286
+          }
+        },
+        "sasrec": {
+          "name": "SASRec",
+          "category": "Sequential Transformer",
+          "description": "Self-Attentive Sequential Recommendation with causal multi-head attention & genre embeddings.",
+          "checkpoint": "sasrec.pt",
+          "train_seconds": 93.5,
+          "metrics": {
+            "NDCG@10": 0.0987,
+            "RECALL@10": 0.05,
+            "PRECISION@10": 0.0864,
+            "MRR@10": 0.2252,
+            "HR@10": 0.5325,
+            "NDCG@20": 0.1045,
+            "RECALL@20": 0.0864,
+            "PRECISION@20": 0.0769,
+            "MRR@20": 0.2377,
+            "HR@20": 0.7106,
+            "LOO_NDCG@10": 0.0099,
+            "LOO_HR@10": 0.0205,
+            "LOO_MRR@10": 0.0067
+          }
+        }
+      }
+    },
+    "loo": {
+      "split": "Leave-One-Out (Temporal Next-Item)",
+      "split_type": "loo",
+      "num_users": 6040,
+      "num_items": 3883,
+      "num_train": 994169,
+      "num_test": 6040,
+      "models": {
+        "content_based": {
+          "name": "Content-Based Filtering",
+          "category": "Classic ML",
+          "description": "TF-IDF genres + release decade + overview keywords with per-user Ridge Regression.",
+          "checkpoint": "content_based.npz",
+          "train_seconds": 4.9,
+          "metrics": {
+            "NDCG@10": 0.0033,
+            "RECALL@10": 0.0073,
+            "PRECISION@10": 0.0007,
+            "MRR@10": 0.0021,
+            "HR@10": 0.0073,
+            "NDCG@20": 0.0047,
+            "RECALL@20": 0.0129,
+            "PRECISION@20": 0.0006,
+            "MRR@20": 0.0025,
+            "HR@20": 0.0129
+          }
+        },
+        "memory_cf": {
+          "name": "Memory-Based CF",
+          "category": "Classic ML",
+          "description": "Item-Item adjusted cosine similarity with co-rating shrinkage and top-30 neighbor scoring.",
+          "checkpoint": "memory_cf.npz",
+          "train_seconds": 50.9,
+          "metrics": {
+            "NDCG@10": 0.0252,
+            "RECALL@10": 0.0531,
+            "PRECISION@10": 0.0053,
+            "MRR@10": 0.0168,
+            "HR@10": 0.0531,
+            "NDCG@20": 0.0346,
+            "RECALL@20": 0.0909,
+            "PRECISION@20": 0.0045,
+            "MRR@20": 0.0193,
+            "HR@20": 0.0909
+          }
+        },
+        "bpr_mf": {
+          "name": "Matrix Factorization (BPR)",
+          "category": "Latent Factor",
+          "description": "Low-rank Matrix Factorization optimized with Bayesian Personalized Ranking (BPR) loss instead of SGD MSE.",
+          "checkpoint": "bpr_mf.pt",
+          "train_seconds": 40.5,
+          "metrics": {
+            "NDCG@10": 0.0417,
+            "RECALL@10": 0.0808,
+            "PRECISION@10": 0.0081,
+            "MRR@10": 0.0301,
+            "HR@10": 0.0808,
+            "NDCG@20": 0.0558,
+            "RECALL@20": 0.1369,
+            "PRECISION@20": 0.0068,
+            "MRR@20": 0.0339,
+            "HR@20": 0.1369
+          }
+        },
+        "lightgcn": {
+          "name": "LightGCN",
+          "category": "Graph Neural Net",
+          "description": "3-layer Light Graph Convolutional Network over the user-item bipartite graph trained with BPR loss.",
+          "checkpoint": "lightgcn.pt",
+          "train_seconds": 292.8,
+          "metrics": {
+            "NDCG@10": 0.0409,
+            "RECALL@10": 0.0818,
+            "PRECISION@10": 0.0082,
+            "MRR@10": 0.0287,
+            "HR@10": 0.0818,
+            "NDCG@20": 0.0552,
+            "RECALL@20": 0.1384,
+            "PRECISION@20": 0.0069,
+            "MRR@20": 0.0325,
+            "HR@20": 0.1384
+          }
+        },
+        "ncf": {
+          "name": "NCF (NeuMF)",
+          "category": "Deep Learning",
+          "description": "Neural Matrix Factorization fusing pretrained GMF (linear) and deep MLP (non-linear) branches.",
+          "checkpoint": "ncf_neumf.pt",
+          "train_seconds": 65.3,
+          "metrics": {
+            "NDCG@10": 0.0351,
+            "RECALL@10": 0.0707,
+            "PRECISION@10": 0.0071,
+            "MRR@10": 0.0244,
+            "HR@10": 0.0707,
+            "NDCG@20": 0.0479,
+            "RECALL@20": 0.122,
+            "PRECISION@20": 0.0061,
+            "MRR@20": 0.0279,
+            "HR@20": 0.122
+          }
+        },
+        "sasrec": {
+          "name": "SASRec",
+          "category": "Sequential Transformer",
+          "description": "Self-Attentive Sequential Recommendation with causal multi-head attention & genre embeddings.",
+          "checkpoint": "sasrec.pt",
+          "train_seconds": 108.4,
+          "metrics": {
+            "NDCG@10": 0.198,
+            "RECALL@10": 0.3353,
+            "PRECISION@10": 0.0335,
+            "MRR@10": 0.1561,
+            "HR@10": 0.3353,
+            "NDCG@20": 0.2241,
+            "RECALL@20": 0.4387,
+            "PRECISION@20": 0.0219,
+            "MRR@20": 0.1632,
+            "HR@20": 0.4387,
+            "LOO_NDCG@10": 0.198,
+            "LOO_HR@10": 0.3353,
+            "LOO_MRR@10": 0.1561
+          }
+        }
+      }
+    }
   }
 }

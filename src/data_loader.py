@@ -99,8 +99,20 @@ def _normalize_amazon_poster(url: str) -> str:
     return url
 
 
-def load_ml1m_dataset(data_root: str, test_ratio: float = 0.2) -> ML1MDataset:
-    """Load MovieLens 1M raw files + enriched posters/links and create a temporal per-user 80/20 split."""
+def load_ml1m_dataset(
+    data_root: str,
+    test_ratio: float = 0.2,
+    split_type: str = "temporal",
+    seed: int = 42,
+) -> ML1MDataset:
+    """
+    Load MovieLens 1M raw files + enriched posters/links and split per-user using:
+      - 'temporal': chronological per-user 80/20 (earliest 80% train, latest 20% test)
+      - 'random': per-user random 80/20 split (matching classic RecSys benchmarks)
+      - 'loo': temporal leave-one-out (hist[:-1] train, hist[-1] test)
+    """
+    if split_type not in ("temporal", "random", "loo"):
+        raise ValueError(f"Unsupported split_type: {split_type}. Choose from 'temporal', 'random', 'loo'.")
     ml1m_dir = os.path.join(data_root, "ml-1m")
     meta_dir = os.path.join(data_root, "metadata")
 
@@ -260,6 +272,7 @@ def load_ml1m_dataset(data_root: str, test_ratio: float = 0.2) -> ML1MDataset:
     test_rows = []
     train_user_pos: Dict[int, set] = {}
     test_user_pos: Dict[int, set] = {}
+    rng = np.random.default_rng(seed)
 
     for u_idx in range(num_users):
         hist = user_histories[u_idx]
@@ -267,11 +280,20 @@ def load_ml1m_dataset(data_root: str, test_ratio: float = 0.2) -> ML1MDataset:
         user_histories[u_idx] = hist
 
         n_total = len(hist)
-        n_test = max(1, int(round(n_total * test_ratio)))
-        split_at = n_total - n_test
-
-        tr_slice = hist[:split_at]
-        te_slice = hist[split_at:]
+        if split_type == "loo":
+            tr_slice = hist[:-1]
+            te_slice = hist[-1:]
+        elif split_type == "random":
+            n_test = max(1, int(round(n_total * test_ratio)))
+            perm = rng.permutation(n_total)
+            test_idx_set = set(int(p) for p in perm[:n_test])
+            tr_slice = [hist[k] for k in range(n_total) if k not in test_idx_set]
+            te_slice = [hist[k] for k in range(n_total) if k in test_idx_set]
+        else:  # temporal
+            n_test = max(1, int(round(n_total * test_ratio)))
+            split_at = n_total - n_test
+            tr_slice = hist[:split_at]
+            te_slice = hist[split_at:]
 
         train_user_pos[u_idx] = {item_idx for item_idx, _, _ in tr_slice}
         test_user_pos[u_idx] = {item_idx for item_idx, _, _ in te_slice}
