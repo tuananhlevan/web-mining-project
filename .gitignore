@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / Frontend build caches (keep dist/ so ./run_demo.sh works out-of-the-box)
+web_demo/frontend/node_modules/
+web_demo/frontend/dist-cf/
+web_demo/frontend/.cloudflare/
+
+# Runtime SQLite session DB & downloaded tunnel binary
+web_demo/backend/user_sessions.db
+web_demo/backend/*.db-journal
+bin/cloudflared
+
+# OS / Editor / Env
+.DS_Store
+.env
+.env.*
+*.log
